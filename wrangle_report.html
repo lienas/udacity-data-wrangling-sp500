@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Wrangle Report – S&P 500 Data Wrangling</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; max-width: 800px; margin: 40px auto; padding: 0 20px; line-height: 1.6; color: #333; }
+        h1 { border-bottom: 2px solid #2196F3; padding-bottom: 10px; }
+        h2 { color: #1565C0; margin-top: 30px; }
+        table { border-collapse: collapse; width: 100%; margin: 15px 0; }
+        th, td { border: 1px solid #ddd; padding: 8px 12px; text-align: left; }
+        th { background-color: #f5f5f5; }
+        code { background: #f4f4f4; padding: 2px 6px; border-radius: 3px; }
+    </style>
+</head>
+<body>
+
+<h1>Wrangle Report</h1>
+<p>This report documents the data wrangling process for the S&amp;P 500 Stock Market Data project.</p>
+
+<h2>1. Gathering</h2>
+<p>Data was collected from three different sources using three different methods:</p>
+<table>
+    <tr><th>#</th><th>Source</th><th>Method</th><th>Description</th></tr>
+    <tr><td>1</td><td>Kaggle – S&amp;P 500 Stocks</td><td>Manual CSV download</td><td>Historical stock prices (Open, High, Low, Close, Volume) for all S&amp;P 500 stocks. File: <code>sp500_stocks.csv</code> (1,891,536 rows).</td></tr>
+    <tr><td>2</td><td>European Central Bank (ECB)</td><td>Programmatic download (<code>requests</code>)</td><td>EUR/USD and other currency exchange rates. ZIP file extracted to CSV (6,984 rows, 43 columns).</td></tr>
+    <tr><td>3</td><td>Wikipedia</td><td>Web scraping (<code>BeautifulSoup</code>)</td><td>S&amp;P 500 company list with sector, industry, headquarters, and founding year (503 companies).</td></tr>
+</table>
+
+<h2>2. Assessing</h2>
+<p>Both <strong>visual</strong> and <strong>programmatic</strong> assessment methods were applied to all three datasets using <code>.info()</code>, <code>.describe()</code>, <code>.isnull().sum()</code>, <code>.duplicated()</code>, and <code>.value_counts()</code>.</p>
+
+<h3>Quality Issues (8)</h3>
+<table>
+    <tr><th>#</th><th>DataFrame</th><th>Issue</th></tr>
+    <tr><td>1</td><td><code>df_stocks</code></td><td><code>Date</code> column is string instead of <code>datetime</code>.</td></tr>
+    <tr><td>2</td><td><code>df_stocks</code></td><td>~1.27 million rows (67.3%) have NaN across all price/volume columns.</td></tr>
+    <tr><td>3</td><td><code>df_stocks</code></td><td>7 rows have <code>Volume == 0</code> (no trading activity).</td></tr>
+    <tr><td>4</td><td><code>df_exchange</code></td><td><code>Date</code> column is string instead of <code>datetime</code>.</td></tr>
+    <tr><td>5</td><td><code>df_exchange</code></td><td>Empty trailing column <code>Unnamed: 42</code> (all NaN).</td></tr>
+    <tr><td>6</td><td><code>df_exchange</code></td><td>Missing values for discontinued currencies (CYP, EEK, MTL, etc.).</td></tr>
+    <tr><td>7</td><td><code>df_companies</code></td><td><code>Date added</code> column is string instead of <code>datetime</code>.</td></tr>
+    <tr><td>8</td><td><code>df_companies</code></td><td><code>Founded</code> column has inconsistent format (e.g., "2013 (1888)").</td></tr>
+</table>
+
+<h3>Tidiness Issues (2)</h3>
+<table>
+    <tr><th>#</th><th>DataFrame</th><th>Issue</th></tr>
+    <tr><td>1</td><td><code>df_exchange</code></td><td>Wide format – each currency is a separate column instead of rows.</td></tr>
+    <tr><td>2</td><td><code>df_stocks</code> / <code>df_companies</code></td><td>Related data split across two tables; should be merged on <code>Symbol</code>.</td></tr>
+</table>
+
+<h2>3. Cleaning</h2>
+<p>All 10 issues were addressed following the <strong>Define → Code → Test</strong> framework. Copies of the original DataFrames were created before any modifications. Tidiness issues were resolved first.</p>
+
+<table>
+    <tr><th>Issue</th><th>Action Taken</th></tr>
+    <tr><td>Tidiness 1</td><td>Dropped <code>Unnamed: 42</code>, then melted exchange data into long format (<code>Date</code>, <code>Currency</code>, <code>Rate</code>).</td></tr>
+    <tr><td>Tidiness 2</td><td>Left-joined <code>df_stocks</code> with <code>df_companies</code> on <code>Symbol</code>.</td></tr>
+    <tr><td>Quality 1</td><td>Converted <code>Date</code> to <code>datetime64</code> in stocks DataFrame.</td></tr>
+    <tr><td>Quality 2</td><td>Dropped all rows where <code>Close</code> is NaN (1.27M rows removed).</td></tr>
+    <tr><td>Quality 3</td><td>Dropped rows with <code>Volume == 0</code> (7 rows removed).</td></tr>
+    <tr><td>Quality 4</td><td>Converted <code>Date</code> to <code>datetime64</code> in exchange DataFrame.</td></tr>
+    <tr><td>Quality 5</td><td>Already resolved during Tidiness 1.</td></tr>
+    <tr><td>Quality 6</td><td>Dropped rows with NaN <code>Rate</code> (discontinued currencies).</td></tr>
+    <tr><td>Quality 7</td><td>Converted <code>Date added</code> to <code>datetime64</code>.</td></tr>
+    <tr><td>Quality 8</td><td>Extracted first 4-digit year from <code>Founded</code> using regex.</td></tr>
+</table>
+
+<p>The final cleaned stock dataset contains <strong>617,824 rows</strong> and <strong>15 columns</strong>. The cleaned exchange rate dataset contains <strong>217,584 rows</strong> in long format.</p>
+
+</body>
+</html>
