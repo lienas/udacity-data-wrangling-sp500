@@ -1,0 +1,10 @@
+numpy
+pandas
+matplotlib
+requests
+BeautifulSoup4
+pillow
+sqlalchemy
+scikit-learn
+seaborn
+openpyxl
