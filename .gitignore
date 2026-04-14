@@ -4,3 +4,6 @@ __pycache__/
 *.pyc
 .DS_Store
 instructions/
+df_master.csv
+sp500_master.csv
+exchange_rates_master.csv
